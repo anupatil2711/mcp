@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCPDischarge - Premium Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* LAYOUT */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        .app {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            grid-template-rows: 80px 1fr;
+            height: 100vh;
+            gap: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
+            z-index: 100;
+        }
+
+        .navbar-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Left Panel */
+        .left-panel {
+            grid-row: 2;
+            grid-column: 1;
+            background: #1a1f2e;
+            border-right: 1px solid #2a3142;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Main Content */
+        .main-content {
+            grid-row: 2;
+            grid-column: 2;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            grid-row: 2;
+            grid-column: 3;
+            background: #1a1f2e;
+            border-left: 1px solid #2a3142;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* LEFT PANEL - PATIENT SELECTION */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid #2a3142;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #00d9ff;
+            margin-bottom: 15px;
+        }
+
+        .patient-list {
+            list-style: none;
+        }
+
+        .patient-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #252d3d;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .patient-item:hover {
+            border-color: #00d9ff;
+            background: #2a3450;
+        }
+
+        .patient-item.active {
+            border-color: #00d9ff;
+            background: linear-gradient(135deg, #00d9ff15 0%, #667eea15 100%);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.1);
+        }
+
+        .patient-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .patient-info {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00d9ff 0%, #667eea 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 217, 255, 0.25);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* MAIN - TRACE CONSOLE & FLOW */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        .panel {
+            background: #252d3d;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+            font-weight: 600;
+            font-size: 14px;
+            color: #00d9ff;
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        /* Trace Console */
+        .trace-console {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .trace-step {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding: 8px;
+            border-left: 3px solid transparent;
+            border-radius: 4px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .trace-step.executing {
+            border-left-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.05);
+            color: #fbbf24;
+        }
+
+        .trace-step.success {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+            color: #6ee7b7;
+        }
+
+        .trace-step.failed {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+            color: #fca5a5;
+        }
+
+        .trace-step.suggestion {
+            border-left-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.05);
+            color: #d8b4fe;
+        }
+
+        .trace-time {
+            color: #64748b;
+            min-width: 70px;
+            flex-shrink: 0;
+        }
+
+        .trace-icon {
+            min-width: 20px;
+        }
+
+        .trace-text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px;
+        }
+
+        .flow-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flow-node-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s;
+        }
+
+        .flow-node.active .flow-node-icon {
+            background: linear-gradient(135deg, #00d9ff 0%, #0ea5e9 100%);
+            box-shadow: 0 0 24px rgba(0, 217, 255, 0.4);
+            animation: glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 217, 255, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(0, 217, 255, 0.5); }
+        }
+
+        .flow-node-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .flow-arrow {
+            font-size: 24px;
+            color: #334155;
+            transition: color 0.3s;
+        }
+
+        .flow-arrow.active {
+            color: #00d9ff;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* RIGHT PANEL - SUGGESTIONS & OUTPUT */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        .suggestion-card {
+            background: linear-gradient(135deg, #f59e0b15 0%, #ef444415 100%);
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .suggestion-card h3 {
+            color: #fbbf24;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-reason {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .suggestion-reason strong {
+            color: #fbbf24;
+        }
+
+        .suggestion-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            background: #334155;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-small.primary {
+            background: #10b981;
+        }
+
+        .btn-small:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Output Sections */
+        .output-section {
+            margin-bottom: 16px;
+        }
+
+        .output-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #00d9ff;
+            margin-bottom: 8px;
+        }
+
+        .output-item {
+            font-size: 12px;
+            color: #cbd5e1;
+            padding: 8px;
+            background: #1a1f2e;
+            border-left: 3px solid #334155;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .output-value {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #00d9ff;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* ANIMATIONS & STATES */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(0, 217, 255, 0.2);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #64748b;
+            padding: 40px 20px;
+            font-size: 13px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* SCROLLBAR */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════ */
+        /* RESPONSIVE */
+        /* ═══════════════════════════════════════════════════════════════════ */
+
+        @media (max-width: 1200px) {
+            .app {
+                grid-template-columns: 300px 1fr;
+            }
+            .right-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                grid-template-columns: 1fr;
+                grid-template-rows: 80px 1fr;
+            }
+            .left-panel, .right-panel {
+                display: none;
+            }
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- NAVBAR -->
+        <div class="navbar">
+            <div class="navbar-title">🏥 MCPDischarge</div>
+            <div class="navbar-status">
+                <div class="status-badge">
+                    <div class="status-dot"></div>
+                    <span id="statusText">Ready</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEFT PANEL - PATIENT SELECTION -->
+        <div class="left-panel">
+            <div class="panel-section">
+                <div class="panel-title">👤 Select Patient</div>
+                <ul class="patient-list" id="patientList"></ul>
+                <button class="btn" id="startBtn" disabled>▶️ START DISCHARGE</button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- Trace Console -->
+            <div class="panel">
+                <div class="panel-header">📡 Live Execution Trace</div>
+                <div class="panel-body">
+                    <div class="trace-console" id="traceConsole">
+                        <div class="placeholder">Select a patient and start discharge</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow Diagram -->
+            <div class="panel">
+                <div class="panel-header">🔄 Data Flow</div>
+                <div class="panel-body" style="display: flex; align-items: center; justify-content: center;">
+                    <div class="flow-diagram">
+                        <div class="flow-node" id="ehr-node">
+                            <div class="flow-node-icon">📋</div>
+                            <div class="flow-node-label">EHR</div>
+                        </div>
+                        <div class="flow-arrow" id="arrow1">→</div>
+                        <div class="flow-node" id="pharmacy-node">
+                            <div class="flow-node-icon">💊</div>
+                            <div class="flow-node-label">Pharmacy</div>
+                        </div>
+                        <div class="flow-arrow" id="arrow2">→</div>
+                        <div class="flow-node" id="billing-node">
+                            <div class="flow-node-icon">💳</div>
+                            <div class="flow-node-label">Billing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL - SUGGESTIONS & OUTPUT -->
+        <div class="right-panel">
+            <div class="panel-section">
+                <div class="panel-title">🤖 AI Suggestions</div>
+                <div id="suggestionsContainer" class="placeholder" style="padding: 10px;">Waiting for suggestions...</div>
+            </div>
+
+            <div class="panel-section" style="flex: 1;">
+                <div class="panel-title">📊 Output</div>
+                <div id="outputContainer">
+                    <div class="output-section">
+                        <div class="output-title">💊 Medications</div>
+                        <div id="medsOutput" class="placeholder" style="font-size: 11px; padding: 10px;">—</div>
+                    </div>
+                    <div class="output-section">
+                        <div class="output-title">💰 Invoice</div>
+                        <div id="invoiceOutput" class="placeholder" style="font-size: 11px; padding: 10px;">—</div>
+                    </div>
+                    <div class="output-section">
+                        <div class="output-title">📈 Metrics</div>
+                        <div id="metricsOutput" class="placeholder" style="font-size: 11px; padding: 10px;">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let selectedPatient = null;
+        let patients = {};
+        let ws = null;
+
+        // Load patients
+        async function loadPatients() {
+            try {
+                const resp = await fetch(`${API_URL}/api/patients`);
+                patients = await resp.json();
+                renderPatients();
+            } catch (e) {
+                console.error('Error loading patients:', e);
+            }
+        }
+
+        function renderPatients() {
+            const list = document.getElementById('patientList');
+            list.innerHTML = '';
+
+            Object.entries(patients).forEach(([id, info]) => {
+                const li = document.createElement('li');
+                li.className = 'patient-item';
+                li.innerHTML = `
+                    <div class="patient-name">${info.name}</div>
+                    <div class="patient-info">${info.condition} • ${info.ward}</div>
+                `;
+                li.onclick = () => selectPatient(id, li);
+                list.appendChild(li);
+            });
+        }
+
+        function selectPatient(id, element) {
+            selectedPatient = id;
+            document.querySelectorAll('.patient-item').forEach(e => e.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function addTrace(status, server, tool, message) {
+            const console = document.getElementById('traceConsole');
+            if (console.innerHTML.includes('Select a patient')) {
+                console.innerHTML = '';
+            }
+
+            const time = new Date().toLocaleTimeString();
+            const icons = {
+                executing: '<span class="spinner"></span>',
+                success: '✅',
+                failed: '❌',
+                suggestion: '💡'
+            };
+
+            const step = document.createElement('div');
+            step.className = `trace-step ${status}`;
+            step.innerHTML = `
+                <div class="trace-time">${time}</div>
+                <div class="trace-icon">${icons[status] || '•'}</div>
+                <div class="trace-text">${server ? `${server}.${tool}()` : ''} ${message}</div>
+            `;
+            console.appendChild(step);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function updateFlow(server) {
+            document.querySelectorAll('.flow-node').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.flow-arrow').forEach(a => a.classList.remove('active'));
+
+            if (server === 'ehr') {
+                document.getElementById('ehr-node').classList.add('active');
+                document.getElementById('arrow1').classList.add('active');
+            } else if (server === 'pharmacy') {
+                document.getElementById('pharmacy-node').classList.add('active');
+                document.getElementById('arrow2').classList.add('active');
+            } else if (server === 'billing') {
+                document.getElementById('billing-node').classList.add('active');
+            }
+        }
+
+        document.getElementById('startBtn').onclick = async () => {
+            if (!selectedPatient) return;
+
+            document.getElementById('traceConsole').innerHTML = '';
+            document.getElementById('statusText').textContent = 'Processing...';
+            document.getElementById('startBtn').disabled = true;
+
+            addTrace('executing', '', '', 'Connecting to discharge system...');
+
+            try {
+                // Try WebSocket first
+                connectWebSocket(selectedPatient);
+            } catch (e) {
+                // Fallback to HTTP
+                addTrace('failed', '', '', 'WebSocket failed, using HTTP...');
+                const resp = await fetch(`${API_URL}/api/discharge/${selectedPatient}`, {method: 'POST'});
+                const data = await resp.json();
+                if (data.success) {
+                    displayResults(data.data);
+                }
+            }
+        };
+
+        function connectWebSocket(patientId) {
+            const wsUrl = `ws://localhost:8000/ws/discharge/${patientId}`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onmessage = (e) => {
+                const msg = JSON.parse(e.data);
+
+                if (msg.type === 'status') {
+                    addTrace('executing', '', '', msg.data.message);
+                } else if (msg.type === 'trace_step') {
+                    const data = msg.data;
+                    updateFlow(data.server);
+
+                    if (data.status === 'executing') {
+                        addTrace('executing', data.server, data.tool, '');
+                    } else if (data.status === 'success') {
+                        addTrace('success', data.server, data.tool, `(${data.duration.toFixed(1)}ms)`);
+                    } else if (data.status === 'failed') {
+                        addTrace('failed', data.server, data.tool, data.error);
+                        if (data.suggestion) {
+                            addTrace('suggestion', '', '', data.suggestion);
+                        }
+                    }
+                } else if (msg.type === 'complete') {
+                    addTrace('success', '', '', '✓ Discharge complete!');
+                    displayResults(msg.data.data);
+                    document.getElementById('statusText').textContent = 'Complete';
+                    document.getElementById('startBtn').disabled = false;
+                } else if (msg.type === 'error') {
+                    addTrace('failed', '', '', msg.data.message);
+                    document.getElementById('statusText').textContent = 'Error';
+                    document.getElementById('startBtn').disabled = false;
+                }
+            };
+
+            ws.onerror = (e) => {
+                console.error('WebSocket error:', e);
+                addTrace('failed', '', '', 'Connection error');
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket closed');
+            };
+        }
+
+        function displayResults(result) {
+            // Medications
+            if (result.pharmacy_check_results) {
+                const meds = result.pharmacy_check_results
+                    .map(m => `<div class="output-item"><span>${m.ehr_drug_name}</span> <span class="output-value">${m.ehr_dose}</span></div>`)
+                    .join('');
+                document.getElementById('medsOutput').innerHTML = meds;
+            }
+
+            // Invoice
+            if (result.invoice) {
+                const inv = `
+                    <div class="output-item"><span>Total</span> <span class="output-value">₹${result.invoice.subtotal_inr.toLocaleString()}</span></div>
+                    <div class="output-item"><span>Insurance</span> <span class="output-value">₹${result.invoice.insurance_covered_inr.toLocaleString()}</span></div>
+                    <div class="output-item"><span>Patient Pays</span> <span class="output-value">₹${result.invoice.patient_liability_inr.toLocaleString()}</span></div>
+                `;
+                document.getElementById('invoiceOutput').innerHTML = inv;
+            }
+
+            // Metrics
+            if (result.mcp_tool_calls_total) {
+                const metrics = `
+                    <div class="output-item"><span>MCP Calls</span> <span class="output-value">${result.mcp_tool_calls_total}</span></div>
+                    <div class="output-item"><span>Success Rate</span> <span class="output-value">${(result.tool_call_success_rate * 100).toFixed(0)}%</span></div>
+                    <div class="output-item"><span>Latency</span> <span class="output-value">${result.total_latency_ms.toFixed(1)}ms</span></div>
+                `;
+                document.getElementById('metricsOutput').innerHTML = metrics;
+            }
+
+            // Suggestions
+            if (result.alerts && result.alerts.length > 0) {
+                const alert = result.alerts[0];
+                const suggestion = `
+                    <div class="suggestion-card">
+                        <h3>⚠️ ${alert.type}</h3>
+                        <div class="suggestion-reason"><strong>Issue:</strong> ${alert.message}</div>
+                        <div class="suggestion-buttons">
+                            <button class="btn-small primary">✓ Accept</button>
+                            <button class="btn-small">Override</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('suggestionsContainer').innerHTML = suggestion;
+            } else {
+                document.getElementById('suggestionsContainer').innerHTML = '<div class="placeholder" style="padding: 10px;">✓ No issues</div>';
+            }
+        }
+
+        // Initialize
+        loadPatients();
+    </script>
+</body>
+</html>
